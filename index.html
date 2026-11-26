@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style"
+    content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ride On" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Ride On</title>
+
+  <!-- Inline Web App Manifest via Data URI for single-file PWA support -->
+  <link rel="manifest"
+    href='data:application/manifest+json,{"name":"Ride On","short_name":"Ride On","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27https://na01.safelinks.protection.outlook.com/?url=http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527&data=05%7C02%7C%7C6fbef2ef9d84447b4a7908df4b9c4105%7C84df9e7fe9f640afb435aaaaaaaaaaaa%7C1%7C0%7C639312806601394137%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=kiPcQ%2F20IfSMXGj0xi9J%2F88C0xUzAw8oc3EmdQKP1WE%3D&reserved=0 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%23ea580c%27/%3E%3Ctext x=%2750%27 y=%2765%27 font-size=%2745%27 font-family=%27sans-serif%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ETT%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+
+  <style>
+    :root {
+      <!----bg: #0f172a;-->
+      <!----card: #1e293b;-->
+      --card-done: #132a22;
+      --border: #334155;
+      --border-done: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+	  --gold:#d4af37;
+    --gold-light:#f1d77a;
+    --gold-dark:#8c6a00;
+    --bg:#0b0b0b;
+    --card:#181818;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    /* Sticky Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gold-dark);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+	  color: var(--gold-light);
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      background: var(--bg);
+      color: var(--gold-light);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--red);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background:linear-gradient(
+        180deg,
+        var(--gold-light),
+        var(--gold)
+    );
+      border-bottom: 1px solid var(--border);
+    }
+
+    button,
+    .file-btn {
+      background: var(--card);
+      color: var(--gold-light);
+      border: 1px solid var(--gold-dark);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+    }
+
+    button:active,
+    .file-btn:active {
+      opacity: 0.75;
+    }
+
+    .btn-primary {
+      background: var(--bg);
+      border-color: var(--gold-dark);
+      color: #fff;
+    }
+
+    .btn-blue {
+      background: var(--card);
+      border-color: var(--gold-dark);
+      color: var(--gold-light);
+    }
+
+    .btn-green {
+      background:linear-gradient(
+        180deg,
+        var(--gold-light),
+        var(--gold)
+    );
+      border-color: var(--gold-dark);
+      color: #06281e;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Main Container */
+    main {
+      padding: 14px 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      margin-top: 20px;
+    }
+
+    /* Checkpoint Card */
+    .cp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .cp-card.completed {
+      background: var(--card-done);
+      border-color: var(--gold-dark);
+    }
+
+    .cp-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cp-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .cp-checkbox {
+      width: 26px;
+      height: 26px;
+      accent-color: var(--green);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cp-order {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .cp-name {
+      margin: 0;
+	  color: var(--gold);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .cp-card.completed .cp-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .cp-coords {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 3px;
+    }
+
+    .reorder-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .reorder-controls button {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      background: #0f172a;
+    }
+
+    .cp-notes {
+      margin: 10px 0;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
+    /* Reference & Proof Images */
+    .image-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .img-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .img-box span {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .img-box img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Action Buttons Grid */
+    .cp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .cp-actions .full-width {
+      grid-column: span 2;
+    }
+
+    .cp-meta-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+    }
+
+    .cp-meta-actions button {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+	  color: var(--gold-light);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .form-group input[type="text"],
+    .form-group textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Fullscreen Image Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>🏍 RIDE ON <span class="badge" id="progress-badge">0 / 0</span></h1>
+    <button class="btn-primary" onclick="openModal()">+ Add Stop</button>
+  </header>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <div class="toolbar">
+    <label class="file-btn">
+      📥 Import KML
+      <input type="file" id="kml-input" accept=".kml,.xml"
+        onchange="handleKMLImport(event)" />
+    </label>
+    <button onclick="exportJSON()">📤 Share Route (JSON)</button>
+    <label class="file-btn">
+      📂 Load Route (JSON)
+      <input type="file" id="json-input" accept=".json"
+        onchange="handleJSONImport(event)" />
+    </label>
+    <button class="btn-danger" onclick="clearAllCheckpoints()">🗑️
+      Clear</button>
+  </div>
+
+  <main id="checkpoint-list">
+    <div class="empty-state">
+      <h3>No Checkpoints Loaded</h3>
+      <p>Tap <strong>Import KML</strong> to load your Google My Maps pins, or
+        tap <strong>+ Add Stop</strong> to create one manually.</p>
+    </div>
+  </main>
+
+  <!-- Add / Edit Checkpoint Modal -->
+  <div class="modal-backdrop" id="cp-modal">
+    <div class="modal">
+      <h2 id="modal-title">Add Checkpoint</h2>
+      <input type="hidden" id="edit-id" />
+
+      <div class="form-group">
+        <label>Checkpoint Name *</label>
+        <input type="text" id="cp-name-input"
+          placeholder="e.g., Fairlie Bakehouse" required />
+      </div>
+
+      <div class="form-group">
+        <label>Coordinates (Lat, Lng) or Address *</label>
+        <input type="text" id="cp-coords-input" placeholder="-44.0998, 170.8294"
+          required />
+      </div>
+
+      <div class="form-group">
+        <label>Photo Instructions / Clue Notes</label>
+        <textarea id="cp-notes-input"
+          placeholder="e.g., Bike must be in front of the main sign with rider number visible."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Reference Photo (Optional - shows what to look for)</label>
+        <input type="file" id="cp-ref-img-input" accept="image/*"
+          style="display:block; color: var(--muted); font-size: 0.85rem;" />
+      </div>
+
+      <div class="modal-footer">
+        <button onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveCheckpointFromModal()">Save
+          Checkpoint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox for Viewing Reference/Captured Photos Fullscreen -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('active')">
+    <img id="lightbox-img" src="" alt="Preview" />
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. IndexedDB Setup for Offline Persistence
+    // ==========================================
+    const DB_NAME = 'TT2000RallyDB';
+    const STORE_NAME = 'checkpoints';
+    let db;
+    let checkpoints = [];
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, {
+              keyPath: 'id'
+            });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadCheckpoints() {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          checkpoints = (req.result || []).sort((a, b) => a.order - b
+            .order);
+          renderCheckpoints();
+          resolve();
+        };
+      });
+    }
+
+    async function saveAllToDB() {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.clear().onsuccess = () => {
+          checkpoints.forEach((cp, index) => {
+            cp.order = index;
+            store.put(cp);
+          });
+        };
+        tx.oncomplete = () => {
+          renderCheckpoints();
+          resolve();
+        };
+      });
+    }
+
+    // ==========================================
+    // 2. Image Compression Utility (Keeps DB fast)
+    // ==========================================
+    function compressImage(file, maxWidth = 900, quality = 0.75) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==========================================
+    // 3. KML & JSON Import / Export
+    // ==========================================
+    function handleKMLImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const xmlText = e.target.result;
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+        const placemarks = xmlDoc.getElementsByTagName('Placemark');
+
+        if (!placemarks.length) {
+          alert('No checkpoints (Placemarks) found in this KML file.');
+          return;
+        }
+
+        let addedCount = 0;
+        for (let i = 0; i < placemarks.length; i++) {
+          const pm = placemarks[i];
+          const nameEl = pm.getElementsByTagName('name')[0];
+          const descEl = pm.getElementsByTagName('description')[0];
+          const coordEl = pm.getElementsByTagName('coordinates')[0];
+
+          if (coordEl) {
+            // KML coordinates are formatted as: longitude,latitude,altitude
+            const rawCoords = coordEl.textContent.trim().split(/\s+/)[0];
+            const parts = rawCoords.split(',');
+            if (parts.length >= 2) {
+              const lng = parseFloat(parts[0]).toFixed(6);
+              const lat = parseFloat(parts[1]).toFixed(6);
+              const name = nameEl ? nameEl.textContent.trim() :
+                `Checkpoint ${checkpoints.length + 1}`;
+              // Strip HTML tags from Google My Maps descriptions
+              const rawDesc = descEl ? descEl.textContent : '';
+              const cleanDesc = rawDesc.replace(/<[^>]*>?/gm, '\n').replace(
+                /\n+/g, '\n').trim();
+
+              checkpoints.push({
+                id: 'cp_' + Date.now() + '_' + i,
+                order: checkpoints.length,
+                name: name,
+                coords: `${lat}, ${lng}`,
+                notes: cleanDesc,
+                refImage: null,
+                proofImage: null,
+                completed: false
+              });
+              addedCount++;
+            }
+          }
+        }
+
+        await saveAllToDB();
+        alert(`Imported ${addedCount} checkpoints from KML!`);
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportJSON() {
+      if (!checkpoints.length) {
+        alert('No checkpoints to export.');
+        return;
+      }
+      // Export clean route data (resetting completion/proof photos so buddies get a fresh route)
+      const shareData = checkpoints.map(cp => ({
+        id: cp.id,
+        order: cp.order,
+        name: cp.name,
+        coords: cp.coords,
+        notes: cp.notes,
+        refImage: cp.refImage || null,
+        proofImage: null,
+        completed: false
+      }));
+
+      const blob = new Blob([JSON.stringify(shareData, null, 2)], {
+        type: 'application/json'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TT2000-Route-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleJSONImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid format');
+          if (checkpoints.length > 0 && !confirm(
+              'Replace your current checkpoint list with this imported route?'
+              )) {
+            return;
+          }
+          checkpoints = imported;
+          await saveAllToDB();
+          alert(`Loaded ${checkpoints.length} checkpoints!`);
+        } catch (err) {
+          alert(
+            'Could not read JSON file. Make sure it is a valid TT2000 route file.'
+            );
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // 4. Checkpoint Actions (Nav, Camera, Reorder)
+    // ==========================================
+    function openNavigation(coords, app) {
+      const query = encodeURIComponent(coords.trim());
+      if (app === 'google') {
+        // Universal Google Maps Turn-by-Turn URL
+        window.open(
+          `https://na01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.google.com%2Fmaps%2Fdir%2F%3Fapi%3D1%26destination%3D%24&data=05%7C02%7C%7C6fbef2ef9d84447b4a7908df4b9c4105%7C84df9e7fe9f640afb435aaaaaaaaaaaa%7C1%7C0%7C639312806601412387%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=UfW1YMdXmA2YjB6xKuZLRrgr0oMco1s4DT3iN4qkIMg%3D&reserved=0{query}&travelmode=driving`,
+          '_blank');
+      } else {
+        // Apple Maps Deep Link
+        window.location.href = `maps://?daddr=${query}&dirflg=d`;
+      }
+    }
+
+    async function handleProofPhoto(event, id) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const cp = checkpoints.find(c => c.id === id);
+      if (!cp) return;
+
+      // 1. Trigger a file download so the full-res photo is saved to iPhone Files/Photos
+      const safeName = cp.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      const downloadUrl = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = `TT2000_${safeName}_${Date.now()}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 3000);
+
+      // 2. Store compressed thumbnail in app and mark checkpoint complete
+      cp.proofImage = await compressImage(file);
+      cp.completed = true;
+      await saveAllToDB();
+    }
+
+    async function toggleComplete(id) {
+      const cp = checkpoints.find(c => c.id === id);
+      if (cp) {
+        cp.completed = !cp.completed;
+        await saveAllToDB();
+      }
+    }
+
+    async function moveCheckpoint(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= checkpoints.length) return;
+      const temp = checkpoints[index];
+      checkpoints[index] = checkpoints[newIndex];
+      checkpoints[newIndex] = temp;
+      await saveAllToDB();
+    }
+
+    async function deleteCheckpoint(id) {
+      if (!confirm('Delete this checkpoint?')) return;
+      checkpoints = checkpoints.filter(c => c.id !== id);
+      await saveAllToDB();
+    }
+
+    async function clearAllCheckpoints() {
+      if (!checkpoints.length) return;
+      if (!confirm('Clear ALL checkpoints from this device?')) return;
+      checkpoints = [];
+      await saveAllToDB();
+    }
+
+    // ==========================================
+    // 5. Add / Edit Modal Logic
+    // ==========================================
+    function openModal(id = null) {
+      const modal = document.getElementById('cp-modal');
+      document.getElementById('cp-ref-img-input').value = '';
+
+      if (id) {
+        const cp = checkpoints.find(c => c.id === id);
+        document.getElementById('modal-title').textContent = 'Edit Checkpoint';
+        document.getElementById('edit-id').value = cp.id;
+        document.getElementById('cp-name-input').value = cp.name;
+        document.getElementById('cp-coords-input').value = cp.coords;
+        document.getElementById('cp-notes-input').value = cp.notes || '';
+      } else {
+        document.getElementById('modal-title').textContent = 'Add Checkpoint';
+        document.getElementById('edit-id').value = '';
+        document.getElementById('cp-name-input').value = '';
+        document.getElementById('cp-coords-input').value = '';
+        document.getElementById('cp-notes-input').value = '';
+      }
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('cp-modal').classList.remove('active');
+    }
+
+    async function saveCheckpointFromModal() {
+      const id = document.getElementById('edit-id').value;
+      const name = document.getElementById('cp-name-input').value.trim();
+      const coords = document.getElementById('cp-coords-input').value.trim();
+      const notes = document.getElementById('cp-notes-input').value.trim();
+      const refFile = document.getElementById('cp-ref-img-input').files[0];
+
+      if (!name || !coords) {
+        alert('Please enter both a Checkpoint Name and Coordinates/Address.');
+        return;
+      }
+
+      let refImageData = null;
+      if (refFile) {
+        refImageData = await compressImage(refFile);
+      }
+
+      if (id) {
+        const cp = checkpoints.find(c => c.id === id);
+        cp.name = name;
+        cp.coords = coords;
+        cp.notes = notes;
+        if (refImageData) cp.refImage = refImageData;
+      } else {
+        checkpoints.push({
+          id: 'cp_' + Date.now(),
+          order: checkpoints.length,
+          name,
+          coords,
+          notes,
+          refImage: refImageData,
+          proofImage: null,
+          completed: false
+        });
+      }
+
+      closeModal();
+      await saveAllToDB();
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('active');
+    }
+
+    // ==========================================
+    // 6. Render UI
+    // ==========================================
+    function renderCheckpoints() {
+      const listEl = document.getElementById('checkpoint-list');
+      const total = checkpoints.length;
+      const done = checkpoints.filter(c => c.completed).length;
+
+      document.getElementById('progress-badge').textContent =
+        `${done} / ${total}`;
+      document.getElementById('progress-bar').style.width = total ?
+        `${(done / total) * 100}%` : '0%';
+
+      if (!total) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <h3>No Checkpoints Loaded</h3>
+            <p>Tap <strong>Import KML</strong> to load your Google My Maps pins, or tap <strong>+ Add Stop</strong> to create one manually.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = checkpoints.map((cp, index) => `
+        <div class="cp-card ${cp.completed ? 'completed' : ''}">
+          <div class="cp-header">
+            <div class="cp-title-group">
+              <input type="checkbox" class="cp-checkbox" ${cp.completed ? 'checked' : ''} onchange="toggleComplete('${cp.id}')" />
+              <div>
+                <div class="cp-order">STOP #${index + 1}</div>
+                <h3 class="cp-name">${escapeHTML(cp.name)}</h3>
+                <div class="cp-coords">📍 ${escapeHTML(cp.coords)}</div>
+              </div>
+            </div>
+            <div class="reorder-controls">
+              <button onclick="moveCheckpoint(${index}, -1)" ${index === 0 ? 'disabled style="opacity:0.3"' : ''} title="Move Up">▲</button>
+              <button onclick="moveCheckpoint(${index}, 1)" ${index === total - 1 ? 'disabled style="opacity:0.3"' : ''} title="Move Down">▼</button>
+            </div>
+          </div>
+
+          ${cp.notes ? `<div class="cp-notes">${escapeHTML(cp.notes)}</div>` : ''}
+
+          ${(cp.refImage || cp.proofImage) ? `
+            <div class="image-row">
+              ${cp.refImage ? `
+                <div class="img-box">
+                  <span>Reference Clue</span>
+                  <img src="${cp.refImage}" onclick="openLightbox('${cp.refImage}')" alt="Reference" />
+                </div>` : ''}
+              ${cp.proofImage ? `
+                <div class="img-box">
+                  <span>✅ Proof Photo</span>
+                  <img src="${cp.proofImage}" onclick="openLightbox('${cp.proofImage}')" alt="Proof" />
+                </div>` : ''}
+            </div>` : ''}
+
+          <div class="cp-actions">
+            <button class="btn-blue" onclick="openNavigation('${escapeAttr(cp.coords)}', 'google')">🗺️ Google Maps</button>
+            <button onclick="openNavigation('${escapeAttr(cp.coords)}', 'apple')">🧭 Apple Maps</button>
+            <label class="file-btn btn-green full-width">
+              📸 ${cp.proofImage ? 'Retake Proof Photo' : 'Take Photo & Check Off'}
+              <input type="file" accept="image/*" capture="environment" onchange="handleProofPhoto(event, '${cp.id}')" />
+            </label>
+          </div>
+
+          <div class="cp-meta-actions">
+            <button onclick="openModal('${cp.id}')">✏️ Edit / Add Clue Photo</button>
+            <button class="btn-danger" onclick="deleteCheckpoint('${cp.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      } [m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // 7. Inline Service Worker for Full Offline Caching
+    // ==========================================
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      const swCode = `
+        const CACHE = 'tt2000-v1';
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll([location.href])));
+          self.skipWaiting();
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(
+            caches.match(e.request).then(res => res || fetch(e.request).then(netRes => {
+              const copy = netRes.clone();
+              caches.open(CACHE).then(c => c.put(e.request, copy));
+              return netRes;
+            }).catch(() => caches.match(location.href)))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], {
+        type: 'application/javascript'
+      });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(
+    () => {});
+    }
+
+    // Boot App
+    initDB().then(loadCheckpoints);
+  </script>
+</body>
+
+</html>
