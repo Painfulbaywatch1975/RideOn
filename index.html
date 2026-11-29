@@ -500,7 +500,7 @@
     // ==========================================
     // 1. IndexedDB Setup for Offline Persistence
     // ==========================================
-    const DB_NAME = 'TT2000RallyDB';
+    const DB_NAME = 'RideOnDB';
     const STORE_NAME = 'checkpoints';
     let db;
     let checkpoints = [];
@@ -668,7 +668,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `TT2000-Route-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `Ride-On-Route-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -692,7 +692,7 @@
           alert(`Loaded ${checkpoints.length} checkpoints!`);
         } catch (err) {
           alert(
-            'Could not read JSON file. Make sure it is a valid TT2000 route file.'
+            'Could not read JSON file. Make sure it is a valid Ride On route file.'
             );
         }
         event.target.value = '';
@@ -728,7 +728,7 @@
       const downloadUrl = URL.createObjectURL(file);
       const a = document.createElement('a');
       a.href = downloadUrl;
-      a.download = `TT2000_${safeName}_${Date.now()}.jpg`;
+      a.download = `RideOn_${safeName}_${Date.now()}.jpg`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -934,7 +934,7 @@
     // ==========================================
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       const swCode = `
-        const CACHE = 'tt2000-v1';
+        const CACHE = 'rideon-v1';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE).then(c => c.addAll([location.href])));
           self.skipWaiting();
