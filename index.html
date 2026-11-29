@@ -194,6 +194,15 @@
       background: var(--card-done);
       border-color: var(--gold-dark);
     }
+	
+	.cp-card.dragging {
+		opacity: 0.5;
+		border: 2px dashed var(--gold);
+	}
+
+	.cp-card.drag-over {
+		border-top: 3px solid var(--gold-light);
+	}
 
     .cp-header {
       display: flex;
@@ -242,18 +251,6 @@
       color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       margin-top: 3px;
-    }
-
-    .reorder-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .reorder-controls button {
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      background: #0f172a;
     }
 
     .cp-notes {
@@ -748,14 +745,7 @@
       }
     }
 
-    async function moveCheckpoint(index, direction) {
-      const newIndex = index + direction;
-      if (newIndex < 0 || newIndex >= checkpoints.length) return;
-      const temp = checkpoints[index];
-      checkpoints[index] = checkpoints[newIndex];
-      checkpoints[newIndex] = temp;
-      await saveAllToDB();
-    }
+    
 
     async function deleteCheckpoint(id) {
       if (!confirm('Delete this checkpoint?')) return;
@@ -866,20 +856,19 @@
       }
 
       listEl.innerHTML = checkpoints.map((cp, index) => `
-        <div class="cp-card ${cp.completed ? 'completed' : ''}">
+        <div class="cp-card ${cp.completed ? 'completed' : ''}"
+				draggable="true"
+				data-index="${index}">
           <div class="cp-header">
             <div class="cp-title-group">
               <input type="checkbox" class="cp-checkbox" ${cp.completed ? 'checked' : ''} onchange="toggleComplete('${cp.id}')" />
               <div>
-                <div class="cp-order">STOP #${index + 1}</div>
+                <div class="cp-order">☰ STOP #${index + 1}</div>
                 <h3 class="cp-name">${escapeHTML(cp.name)}</h3>
                 <div class="cp-coords">📍 ${escapeHTML(cp.coords)}</div>
               </div>
             </div>
-            <div class="reorder-controls">
-              <button onclick="moveCheckpoint(${index}, -1)" ${index === 0 ? 'disabled style="opacity:0.3"' : ''} title="Move Up">▲</button>
-              <button onclick="moveCheckpoint(${index}, 1)" ${index === total - 1 ? 'disabled style="opacity:0.3"' : ''} title="Move Down">▼</button>
-            </div>
+            
           </div>
 
           ${cp.notes ? `<div class="cp-notes">${escapeHTML(cp.notes)}</div>` : ''}
@@ -913,7 +902,79 @@
           </div>
         </div>
       `).join('');
+	  enableDragAndDrop();
     }
+	
+	function enableDragAndDrop() {
+
+  let draggedIndex = null;
+
+  document.querySelectorAll('.cp-card')
+    .forEach(card => {
+
+      card.addEventListener('dragstart', (e) => {
+
+        draggedIndex =
+          Number(card.dataset.index);
+
+        card.classList.add('dragging');
+      });
+
+      card.addEventListener('dragend', () => {
+
+        card.classList.remove('dragging');
+
+        document
+          .querySelectorAll('.drag-over')
+          .forEach(el =>
+            el.classList.remove('drag-over')
+          );
+      });
+
+      card.addEventListener('dragover',
+        (e) => {
+
+          e.preventDefault();
+          card.classList.add('drag-over');
+        });
+
+      card.addEventListener('dragleave',
+        () => {
+
+          card.classList.remove('drag-over');
+        });
+
+      card.addEventListener('drop',
+        async (e) => {
+
+          e.preventDefault();
+
+          card.classList.remove('drag-over');
+
+          const targetIndex =
+            Number(card.dataset.index);
+
+          if (
+            draggedIndex === null ||
+            draggedIndex === targetIndex
+          ) return;
+
+          const moved =
+            checkpoints.splice(
+              draggedIndex,
+              1
+            )[0];
+
+          checkpoints.splice(
+            targetIndex,
+            0,
+            moved
+          );
+
+          await saveAllToDB();
+        });
+    });
+}
 
     function escapeHTML(str) {
       return String(str).replace(/[&<>"']/g, m => ({
