@@ -12,9 +12,8 @@
   <meta name="theme-color" content="#0f172a" />
   <title>Ride On</title>
 
-  <!-- Inline Web App Manifest via Data URI for single-file PWA support -->
-  <link rel="manifest"
-    href='data:application/manifest+json,{"name":"Ride On","short_name":"Ride On","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27https://na01.safelinks.protection.outlook.com/?url=http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527&data=05%7C02%7C%7C6fbef2ef9d84447b4a7908df4b9c4105%7C84df9e7fe9f640afb435aaaaaaaaaaaa%7C1%7C0%7C639312806601394137%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=kiPcQ%2F20IfSMXGj0xi9J%2F88C0xUzAw8oc3EmdQKP1WE%3D&reserved=0 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%23ea580c%27/%3E%3Ctext x=%2750%27 y=%2765%27 font-size=%2745%27 font-family=%27sans-serif%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ETT%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 
   <style>
     :root {
@@ -417,6 +416,18 @@
       max-width: 100%;
       max-height: 90vh;
       border-radius: 8px;
+	  
+	.sortable-ghost {
+    opacity: 0.3;
+}
+
+.sortable-chosen {
+    border: 2px solid var(--gold);
+}
+
+.sortable-drag {
+    opacity: 0.8;
+}
     }
   </style>
 </head>
@@ -499,6 +510,7 @@
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
   <script>
     // ==========================================
     // 1. IndexedDB Setup for Offline Persistence
@@ -507,6 +519,7 @@
     const STORE_NAME = 'checkpoints';
     let db;
     let checkpoints = [];
+	let sortableInstance = null;
 
     function initDB() {
       return new Promise((resolve, reject) => {
@@ -869,9 +882,7 @@
             <div class="cp-title-group">
               <input type="checkbox" class="cp-checkbox" ${cp.completed ? 'checked' : ''} onchange="toggleComplete('${cp.id}')" />
               <div>
-                <div class="cp-order">
-    ☰ STOP #${index + 1}
-</div><div class="cp-order">☰ STOP #${index + 1}</div>
+                <div class="cp-order">☰ STOP #${index + 1}</div>
                 <h3 class="cp-name">${escapeHTML(cp.name)}</h3>
                 <div class="cp-coords">📍 ${escapeHTML(cp.coords)}</div>
               </div>
@@ -910,14 +921,36 @@
           </div>
         </div>
       `).join('');
-	  new Sortable(
-    document.getElementById(
-        'checkpoint-list'
-    ),
+	  if (sortableInstance) {
+    sortableInstance.destroy();
+}
+
+sortableInstance = new Sortable(
+    document.getElementById('checkpoint-list'),
     {
         animation: 150,
 
+        forceFallback: true,
+
+        fallbackOnBody: true,
+
+        direction: 'vertical',
+
+        handle: '.cp-order',
+
+        ghostClass: 'sortable-ghost',
+
+        chosenClass: 'sortable-chosen',
+
+        dragClass: 'sortable-drag',
+
         onEnd: async function(evt) {
+
+            console.log(
+                'Moved',
+                evt.oldIndex,
+                evt.newIndex
+            );
 
             const moved =
                 checkpoints.splice(
