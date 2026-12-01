@@ -733,28 +733,23 @@
     }
 
     async function handleProofPhoto(event, id) {
-      const file = event.target.files[0];
-      if (!file) return;
 
-      const cp = checkpoints.find(c => c.id === id);
-      if (!cp) return;
+    const file = event.target.files[0];
 
-      // 1. Trigger a file download so the full-res photo is saved to iPhone Files/Photos
-      const safeName = cp.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      const downloadUrl = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = downloadUrl;
-      a.download = `RideOn_${safeName}_${Date.now()}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(downloadUrl), 3000);
+    if (!file) return;
 
-      // 2. Store compressed thumbnail in app and mark checkpoint complete
-      cp.proofImage = await compressImage(file);
-      cp.completed = true;
-      await saveAllToDB();
-    }
+    const cp =
+        checkpoints.find(
+            c => c.id === id
+        );
+
+    cp.proofImage =
+        await compressImage(file);
+
+    cp.completed = true;
+
+    await saveAllToDB();
+}
 
     async function toggleComplete(id) {
       const cp = checkpoints.find(c => c.id === id);
