@@ -720,12 +720,16 @@
     // 4. Checkpoint Actions (Nav, Camera, Reorder)
     // ==========================================
     function openNavigation(coords, app) {
-      const query = encodeURIComponent(coords.trim());
+      const query =
+    coords
+      .replace(/\s+/g, '')
+      .trim();
       if (app === 'google') {
         // Universal Google Maps Turn-by-Turn URL
         window.open(
-          `https://na01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.google.com%2Fmaps%2Fdir%2F%3Fapi%3D1%26destination%3D%24&data=05%7C02%7C%7C6fbef2ef9d84447b4a7908df4b9c4105%7C84df9e7fe9f640afb435aaaaaaaaaaaa%7C1%7C0%7C639312806601412387%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=UfW1YMdXmA2YjB6xKuZLRrgr0oMco1s4DT3iN4qkIMg%3D&reserved=0{query}&travelmode=driving`,
-          '_blank');
+  `https://www.google.com/maps/dir/?api=1&destination=${query}&travelmode=driving`,
+  '_blank'
+);
       } else {
         // Apple Maps Deep Link
         window.location.href = `maps://?daddr=${query}&dirflg=d`;
